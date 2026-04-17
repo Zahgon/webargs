@@ -39,8 +39,7 @@ class HTTPError(tornado.web.HTTPError):
 
 
 def is_json_request(req: HTTPServerRequest) -> bool:
-    content_type = req.headers.get("Content-Type")
-    return content_type is not None and core.is_json(content_type)
+    pass
 
 
 class WebArgsTornadoMultiDictProxy(MultiDictProxy):
@@ -93,43 +92,27 @@ class TornadoParser(core.Parser[HTTPServerRequest]):
 
         Checks the input mimetype and may return 'missing' if the mimetype is
         non-json, even if the request body is parseable as json."""
-        if not is_json_request(req):
-            return core.missing
-
-        # request.body may be a concurrent.Future on streaming requests
-        # this would cause a TypeError if we try to parse it
-        if isinstance(req.body, tornado.concurrent.Future):
-            return core.missing
-
-        return core.parse_json(req.body)
+        pass
 
     def load_querystring(self, req: HTTPServerRequest, schema: ma.Schema) -> typing.Any:
         """Return query params from the request as a MultiDictProxy."""
-        return self._makeproxy(
-            req.query_arguments, schema, cls=WebArgsTornadoMultiDictProxy
-        )
+        pass
 
     def load_form(self, req: HTTPServerRequest, schema: ma.Schema) -> typing.Any:
         """Return form values from the request as a MultiDictProxy."""
-        return self._makeproxy(
-            req.body_arguments, schema, cls=WebArgsTornadoMultiDictProxy
-        )
+        pass
 
     def load_headers(self, req: HTTPServerRequest, schema: ma.Schema) -> typing.Any:
         """Return headers from the request as a MultiDictProxy."""
-        return self._makeproxy(req.headers, schema, cls=WebArgsTornadoMultiDictProxy)
+        pass
 
     def load_cookies(self, req: HTTPServerRequest, schema: ma.Schema) -> typing.Any:
         """Return cookies from the request as a MultiDictProxy."""
-        # use the specialized subclass specifically for handling Tornado
-        # cookies
-        return self._makeproxy(
-            req.cookies, schema, cls=WebArgsTornadoCookiesMultiDictProxy
-        )
+        pass
 
     def load_files(self, req: HTTPServerRequest, schema: ma.Schema) -> typing.Any:
         """Return files from the request as a MultiDictProxy."""
-        return self._makeproxy(req.files, schema, cls=WebArgsTornadoMultiDictProxy)
+        pass
 
     def handle_error(
         self,
@@ -143,18 +126,7 @@ class TornadoParser(core.Parser[HTTPServerRequest]):
         """Handles errors during parsing. Raises a `tornado.web.HTTPError`
         with a 400 error.
         """
-        status_code = error_status_code or self.DEFAULT_VALIDATION_STATUS
-        if status_code == 422:
-            reason = "Unprocessable Entity"
-        else:
-            reason = None
-        raise HTTPError(
-            status_code,
-            log_message=str(error.messages),
-            reason=reason,
-            messages=error.messages,
-            headers=error_headers,
-        )
+        pass
 
     def _handle_invalid_json_error(
         self,

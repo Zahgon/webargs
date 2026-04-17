@@ -23,7 +23,7 @@ from webargs import core
 
 
 def is_json_request(req):
-    return core.is_json(req.content_type)
+    pass
 
 
 class DjangoParser(core.Parser[django.http.HttpRequest]):
@@ -42,32 +42,27 @@ class DjangoParser(core.Parser[django.http.HttpRequest]):
 
         Checks the input mimetype and may return 'missing' if the mimetype is
         non-json, even if the request body is parseable as json."""
-        if not is_json_request(req):
-            return core.missing
-
-        return core.parse_json(req.body)
+        pass
 
     def load_querystring(self, req: django.http.HttpRequest, schema):
         """Return query params from the request as a MultiDictProxy."""
-        return self._makeproxy(req.GET, schema)
+        pass
 
     def load_form(self, req: django.http.HttpRequest, schema):
         """Return form values from the request as a MultiDictProxy."""
-        return self._makeproxy(req.POST, schema)
+        pass
 
     def load_cookies(self, req: django.http.HttpRequest, schema):
         """Return cookies from the request."""
-        return req.COOKIES
+        pass
 
     def load_headers(self, req: django.http.HttpRequest, schema):
         """Return headers from the request."""
-        # Django's HttpRequest.headers is a case-insensitive dict type, but it
-        # isn't a multidict, so this is not proxied
-        return req.headers
+        pass
 
     def load_files(self, req: django.http.HttpRequest, schema):
         """Return files from the request as a MultiDictProxy."""
-        return self._makeproxy(req.FILES, schema)
+        pass
 
     def get_request_from_view_args(self, view, args, kwargs):
         # The first argument is either `self` or `request`

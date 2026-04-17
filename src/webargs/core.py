@@ -67,16 +67,14 @@ def _record_arg_name(f: typing.Callable[..., typing.Any], argname: str | None) -
 def _iscallable(x: typing.Any) -> bool:
     # workaround for
     #   https://github.com/python/mypy/issues/9778
-    return callable(x)
+    pass
 
 
 def _callable_or_raise(obj: T | None) -> T | None:
     """Makes sure an object is callable if it is not ``None``. If not
     callable, a ValueError is raised.
     """
-    if obj and not _iscallable(obj):
-        raise ValueError(f"{obj!r} is not callable.")
-    return obj
+    pass
 
 
 def get_mimetype(content_type: str) -> str:
@@ -204,7 +202,7 @@ class Parser(typing.Generic[Request]):
         cls: type[MultiDictProxyT] | type[MultiDictProxy] = MultiDictProxy,
     ) -> MultiDictProxyT | MultiDictProxy:
         """Create a multidict proxy object with options from the current parser"""
-        return cls(multidict, schema, known_multi_fields=tuple(self.KNOWN_MULTI_FIELDS))
+        pass
 
     def _get_loader(self, location: str) -> typing.Callable:
         """Get the loader function for the given location.
@@ -590,70 +588,7 @@ class Parser(typing.Generic[Request]):
             arg_name = self.get_default_arg_name(location, argmap)
 
         def decorator(func: typing.Callable) -> typing.Callable:
-            req_ = request_obj
-
-            # check at decoration time that a unique name is being used
-            # (no arg_name conflicts)
-            if arg_name is not None and not as_kwargs:
-                existing_arg_names = getattr(func, "__webargs_argnames__", ())
-                if arg_name in existing_arg_names:
-                    raise ValueError(
-                        f"Attempted to pass `arg_name='{arg_name}'` via use_args() but "
-                        "that name was already used. If this came from stacked webargs "
-                        "decorators, try setting `arg_name` to distinguish usages."
-                    )
-
-            if inspect.iscoroutinefunction(func):
-
-                @functools.wraps(func)
-                async def wrapper(
-                    *args: typing.Any, **kwargs: typing.Any
-                ) -> typing.Any:
-                    req_obj = req_
-
-                    if not req_obj:
-                        req_obj = self.get_request_from_view_args(func, args, kwargs)
-                    # NOTE: At this point, argmap may be a Schema, callable, or dict
-                    parsed_args = await self.async_parse(
-                        argmap,
-                        req=req_obj,
-                        location=location,
-                        unknown=unknown,
-                        validate=validate,
-                        error_status_code=error_status_code,
-                        error_headers=error_headers,
-                    )
-                    args, kwargs = self._update_args_kwargs(
-                        args, kwargs, parsed_args, as_kwargs, arg_name
-                    )
-                    return await func(*args, **kwargs)
-
-            else:
-
-                @functools.wraps(func)
-                def wrapper(*args: typing.Any, **kwargs: typing.Any) -> typing.Any:
-                    req_obj = req_
-
-                    if not req_obj:
-                        req_obj = self.get_request_from_view_args(func, args, kwargs)
-                    # NOTE: At this point, argmap may be a Schema, callable, or dict
-                    parsed_args = self.parse(
-                        argmap,
-                        req=req_obj,
-                        location=location,
-                        unknown=unknown,
-                        validate=validate,
-                        error_status_code=error_status_code,
-                        error_headers=error_headers,
-                    )
-                    args, kwargs = self._update_args_kwargs(
-                        args, kwargs, parsed_args, as_kwargs, arg_name
-                    )
-                    return func(*args, **kwargs)
-
-            wrapper.__wrapped__ = func
-            _record_arg_name(wrapper, arg_name)
-            return wrapper
+            pass
 
         return decorator
 
@@ -727,12 +662,7 @@ class Parser(typing.Generic[Request]):
 
         :param str name: The name of the location to register.
         """
-
-        def decorator(func: C) -> C:
-            self.__location_map__[name] = func
-            return func
-
-        return decorator
+        pass
 
     def error_handler(self, func: ErrorHandlerT) -> ErrorHandlerT:
         """Decorator that registers a custom error handling function. The
@@ -795,19 +725,7 @@ class Parser(typing.Generic[Request]):
         """Load JSON from a request object or return `missing` if no value can
         be found.
         """
-        # NOTE: although this implementation is real/concrete and used by
-        # several of the parsers in webargs, it relies on the internal hooks
-        # `_handle_invalid_json_error` and `_raw_load_json`
-        # these methods are not part of the public API and are used to simplify
-        # code sharing amongst the built-in webargs parsers
-        try:
-            return self._raw_load_json(req)
-        except json.JSONDecodeError as exc:
-            if exc.doc == "":
-                return missing
-            return self._handle_invalid_json_error(exc, req)
-        except UnicodeDecodeError as exc:
-            return self._handle_invalid_json_error(exc, req)
+        pass
 
     def load_json_or_form(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Load data from a request, accepting either JSON or form-encoded
@@ -816,10 +734,7 @@ class Parser(typing.Generic[Request]):
         The data will first be loaded as JSON, and, if that fails, it will be
         loaded as a form post.
         """
-        data = self.load_json(req, schema)
-        if data is not missing:
-            return data
-        return self.load_form(req, schema)
+        pass
 
     # Abstract Methods
 
@@ -837,35 +752,35 @@ class Parser(typing.Generic[Request]):
         this as a hook for getting data, we consolidate the logic for handling
         those JSONDecodeErrors.
         """
-        return missing
+        pass
 
     def load_querystring(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Load the query string of a request object or return `missing` if no
         value can be found.
         """
-        return missing
+        pass
 
     def load_form(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Load the form data of a request object or return `missing` if no
         value can be found.
         """
-        return missing
+        pass
 
     def load_headers(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Load the headers or return `missing` if no value can be found."""
-        return missing
+        pass
 
     def load_cookies(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Load the cookies from the request or return `missing` if no value
         can be found.
         """
-        return missing
+        pass
 
     def load_files(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Load files from the request or return `missing` if no values can be
         found.
         """
-        return missing
+        pass
 
     def handle_error(
         self,
@@ -879,5 +794,4 @@ class Parser(typing.Generic[Request]):
         """Called if an error occurs while parsing args. By default, just logs and
         raises ``error``.
         """
-        logger.error(error)
-        raise error
+        pass

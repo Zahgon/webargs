@@ -43,7 +43,7 @@ F = typing.TypeVar("F", bound=typing.Callable)
 
 
 def is_json_request(req: Request) -> bool:
-    return core.is_json(req.headers.get("content-type"))
+    pass
 
 
 class PyramidParser(core.Parser[Request]):
@@ -65,35 +65,31 @@ class PyramidParser(core.Parser[Request]):
 
         Checks the input mimetype and may return 'missing' if the mimetype is
         non-json, even if the request body is parseable as json."""
-        if not is_json_request(req):
-            return core.missing
-
-        return core.parse_json(req.body, encoding=req.charset)
+        pass
 
     def load_querystring(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Return query params from the request as a MultiDictProxy."""
-        return self._makeproxy(req.GET, schema)
+        pass
 
     def load_form(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Return form values from the request as a MultiDictProxy."""
-        return self._makeproxy(req.POST, schema)
+        pass
 
     def load_cookies(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Return cookies from the request as a MultiDictProxy."""
-        return self._makeproxy(req.cookies, schema)
+        pass
 
     def load_headers(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Return headers from the request as a MultiDictProxy."""
-        return self._makeproxy(req.headers, schema)
+        pass
 
     def load_files(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Return files from the request as a MultiDictProxy."""
-        files = ((k, v) for k, v in req.POST.items() if hasattr(v, "file"))
-        return self._makeproxy(MultiDict(files), schema)
+        pass
 
     def load_matchdict(self, req: Request, schema: ma.Schema) -> typing.Any:
         """Return the request's ``matchdict`` as a MultiDictProxy."""
-        return self._makeproxy(req.matchdict, schema)
+        pass
 
     def handle_error(
         self,
@@ -107,16 +103,7 @@ class PyramidParser(core.Parser[Request]):
         """Handles errors during parsing. Aborts the current HTTP request and
         responds with a 400 error.
         """
-        status_code = error_status_code or self.DEFAULT_VALIDATION_STATUS
-        response = exception_response(
-            status_code,
-            detail=str(error),
-            headers=error_headers,
-            content_type="application/json",
-        )
-        body = json.dumps(error.messages)
-        response.body = body.encode("utf-8") if isinstance(body, str) else body
-        raise response
+        pass
 
     def _handle_invalid_json_error(
         self,
@@ -125,13 +112,7 @@ class PyramidParser(core.Parser[Request]):
         *args: typing.Any,
         **kwargs: typing.Any,
     ) -> typing.NoReturn:
-        messages = {"json": ["Invalid JSON body."]}
-        response = exception_response(
-            400, detail=str(messages), content_type="application/json"
-        )
-        body = json.dumps(messages)
-        response.body = body.encode("utf-8") if isinstance(body, str) else body
-        raise response
+        pass
 
     def use_args(
         self,
@@ -184,31 +165,7 @@ class PyramidParser(core.Parser[Request]):
 
         def decorator(func: F) -> F:
             @functools.wraps(func)
-            def wrapper(
-                obj: typing.Any, *args: typing.Any, **kwargs: typing.Any
-            ) -> typing.Any:
-                # The first argument is either `self` or `request`
-                try:  # get self.request
-                    request = req or obj.request
-                except AttributeError:  # first arg is request
-                    request = obj
-                # NOTE: At this point, argmap may be a Schema, callable, or dict
-                parsed_args = self.parse(
-                    argmap,
-                    req=request,
-                    location=location,
-                    unknown=unknown,
-                    validate=validate,
-                    error_status_code=error_status_code,
-                    error_headers=error_headers,
-                )
-                args, kwargs = self._update_args_kwargs(
-                    args, kwargs, parsed_args, as_kwargs, arg_name
-                )
-                return func(obj, *args, **kwargs)
-
-            wrapper.__wrapped__ = func
-            return wrapper  # type: ignore[return-value]
+            pass
 
         return decorator
 

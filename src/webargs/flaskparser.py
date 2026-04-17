@@ -49,7 +49,7 @@ def abort(
 
 
 def is_json_request(req: flask.Request) -> bool:
-    return core.is_json(req.mimetype)
+    pass
 
 
 class FlaskParser(core.Parser[flask.Request]):
@@ -71,10 +71,7 @@ class FlaskParser(core.Parser[flask.Request]):
 
         Checks the input mimetype and may return 'missing' if the mimetype is
         non-json, even if the request body is parseable as json."""
-        if not is_json_request(req):
-            return core.missing
-
-        return core.parse_json(req.get_data(cache=True))
+        pass
 
     def _handle_invalid_json_error(
         self,
@@ -83,31 +80,31 @@ class FlaskParser(core.Parser[flask.Request]):
         *args: typing.Any,
         **kwargs: typing.Any,
     ) -> typing.NoReturn:
-        abort(400, exc=error, messages={"json": ["Invalid JSON body."]})
+        pass
 
     def load_view_args(self, req: flask.Request, schema: ma.Schema) -> typing.Any:
         """Return the request's ``view_args`` or ``missing`` if there are none."""
-        return req.view_args or core.missing
+        pass
 
     def load_querystring(self, req: flask.Request, schema: ma.Schema) -> typing.Any:
         """Return query params from the request as a MultiDictProxy."""
-        return self._makeproxy(req.args, schema)
+        pass
 
     def load_form(self, req: flask.Request, schema: ma.Schema) -> typing.Any:
         """Return form values from the request as a MultiDictProxy."""
-        return self._makeproxy(req.form, schema)
+        pass
 
     def load_headers(self, req: flask.Request, schema: ma.Schema) -> typing.Any:
         """Return headers from the request as a MultiDictProxy."""
-        return self._makeproxy(req.headers, schema)
+        pass
 
     def load_cookies(self, req: flask.Request, schema: ma.Schema) -> typing.Any:
         """Return cookies from the request."""
-        return req.cookies
+        pass
 
     def load_files(self, req: flask.Request, schema: ma.Schema) -> typing.Any:
         """Return files from the request as a MultiDictProxy."""
-        return self._makeproxy(req.files, schema)
+        pass
 
     def handle_error(
         self,
@@ -121,14 +118,7 @@ class FlaskParser(core.Parser[flask.Request]):
         """Handles errors during parsing. Aborts the current HTTP request and
         responds with a 422 error.
         """
-        status_code: int = error_status_code or self.DEFAULT_VALIDATION_STATUS
-        abort(
-            status_code,
-            exc=error,
-            messages=error.messages,
-            schema=schema,
-            headers=error_headers,
-        )
+        pass
 
     def get_default_request(self) -> flask.Request:
         """Override to use Flask's thread-local request object by default"""

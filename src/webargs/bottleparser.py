@@ -33,62 +33,33 @@ class BottleParser(core.Parser[bottle.Request]):
 
     def _raw_load_json(self, req):
         """Read a json payload from the request."""
-        try:
-            data = req.json
-        except AttributeError:
-            return core.missing
-        except bottle.HTTPError as err:
-            if err.body == "Invalid JSON":
-                self._handle_invalid_json_error(err, req)
-            else:
-                raise
-
-        # unfortunately, bottle does not distinguish between an empty body, "",
-        # and a body containing the valid JSON value null, "null"
-        # so these can't be properly disambiguated
-        # as our best-effort solution, treat None as missing and ignore the
-        # (admittedly unusual) "null" case
-        # see: https://github.com/bottlepy/bottle/issues/1160
-        if data is None:
-            return core.missing
-        return data
+        pass
 
     def load_querystring(self, req, schema):
         """Return query params from the request as a MultiDictProxy."""
-        return self._makeproxy(req.query, schema)
+        pass
 
     def load_form(self, req, schema):
         """Return form values from the request as a MultiDictProxy."""
-        # For consistency with other parsers' behavior, don't attempt to
-        #  parse if content-type is mismatched.
-        #  TODO: Make this check more specific
-        if core.is_json(req.content_type):
-            return core.missing
-        return self._makeproxy(req.forms, schema)
+        pass
 
     def load_headers(self, req, schema):
         """Return headers from the request as a MultiDictProxy."""
-        return self._makeproxy(req.headers, schema)
+        pass
 
     def load_cookies(self, req, schema):
         """Return cookies from the request."""
-        return req.cookies
+        pass
 
     def load_files(self, req, schema):
         """Return files from the request as a MultiDictProxy."""
-        return self._makeproxy(req.files, schema)
+        pass
 
     def handle_error(self, error, req, schema, *, error_status_code, error_headers):
         """Handles errors during parsing. Aborts the current request with a
         400 error.
         """
-        status_code = error_status_code or self.DEFAULT_VALIDATION_STATUS
-        raise bottle.HTTPError(
-            status=status_code,
-            body=error.messages,
-            headers=error_headers,
-            exception=error,
-        )
+        pass
 
     def get_default_request(self):
         """Override to use bottle's thread-local request object by default."""

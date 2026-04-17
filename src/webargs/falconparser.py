@@ -27,34 +27,12 @@ del _find_exceptions
 
 
 def is_json_request(req: falcon.Request):
-    content_type = req.get_header("Content-Type")
-    return content_type and core.is_json(content_type)
+    pass
 
 
 # NOTE: Adapted from falcon.request.Request._parse_form_urlencoded
 def parse_form_body(req: falcon.Request):
-    if (
-        req.content_type is not None
-        and "application/x-www-form-urlencoded" in req.content_type
-    ):
-        # the type of `req.stream.read()` is `str | Any` according to annotations
-        # but at runtime it's always `bytes`, so coerce the type for type checker
-        body: str | bytes | None = req.stream.read(req.content_length or 0)
-        try:
-            body = body.decode("ascii")  # type: ignore[union-attr]
-        except UnicodeDecodeError:
-            body = None
-            req.log_error(
-                "Non-ASCII characters found in form body "
-                "with Content-Type of "
-                "application/x-www-form-urlencoded. Body "
-                "will be ignored."
-            )
-
-        if body:
-            return parse_query_string(body, keep_blank=req.options.keep_blank_qs_values)
-
-    return core.missing
+    pass
 
 
 class HTTPError(falcon.HTTPError):
@@ -66,10 +44,7 @@ class HTTPError(falcon.HTTPError):
 
     def to_dict(self, *args, **kwargs):
         """Override `falcon.HTTPError` to include error messages in responses."""
-        ret = super().to_dict(*args, **kwargs)
-        if self.errors is not None:
-            ret["errors"] = self.errors
-        return ret
+        pass
 
 
 class FalconParser(core.Parser[falcon.Request]):
@@ -99,7 +74,7 @@ class FalconParser(core.Parser[falcon.Request]):
 
     def load_querystring(self, req: falcon.Request, schema):
         """Return query params from the request as a MultiDictProxy."""
-        return self._makeproxy(req.params, schema)
+        pass
 
     def load_form(self, req: falcon.Request, schema):
         """Return form values from the request as a MultiDictProxy
@@ -108,10 +83,7 @@ class FalconParser(core.Parser[falcon.Request]):
 
             The request stream will be read and left at EOF.
         """
-        form = parse_form_body(req)
-        if form is core.missing:
-            return form
-        return self._makeproxy(form, schema)
+        pass
 
     def load_media(self, req: falcon.Request, schema):
         """Return data unpacked and parsed by one of Falcon's media handlers.
@@ -127,35 +99,22 @@ class FalconParser(core.Parser[falcon.Request]):
 
             The request stream will be read and left at EOF.
         """
-        # if there is no body, return missing instead of erroring
-        if req.content_length in (None, 0):
-            return core.missing
-        return req.media
+        pass
 
     def _raw_load_json(self, req: falcon.Request):
         """Return a json payload from the request for the core parser's load_json
 
         Checks the input mimetype and may return 'missing' if the mimetype is
         non-json, even if the request body is parseable as json."""
-        if not is_json_request(req) or req.content_length in (None, 0):
-            return core.missing
-        body = req.stream.read(req.content_length)
-        if body:
-            return core.parse_json(body)
-        return core.missing
+        pass
 
     def load_headers(self, req: falcon.Request, schema):
         """Return headers from the request."""
-        # Falcon only exposes headers as a dict (not multidict)
-        return req.headers
+        pass
 
     def load_cookies(self, req: falcon.Request, schema):
         """Return cookies from the request."""
-        # Cookies are expressed in Falcon as a dict, but the possibility of
-        # multiple values for a cookie is preserved internally -- if desired in
-        # the future, webargs could add a MultiDict type for Cookies here built
-        # from (req, schema), but Falcon does not provide one out of the box
-        return req.cookies
+        pass
 
     def get_request_from_view_args(self, view, args, kwargs):
         """Get request from a resource method's arguments. Assumes that
@@ -175,15 +134,10 @@ class FalconParser(core.Parser[falcon.Request]):
         self, error, req: falcon.Request, schema, *, error_status_code, error_headers
     ):
         """Handles errors during parsing."""
-        status = status_map.get(error_status_code or self.DEFAULT_VALIDATION_STATUS)
-        if status is None:
-            raise LookupError(f"Status code {error_status_code} not supported")
-        raise HTTPError(status, errors=error.messages, headers=error_headers)
+        pass
 
     def _handle_invalid_json_error(self, error, req: falcon.Request, *args, **kwargs):
-        status = status_map[400]
-        messages = {"json": ["Invalid JSON body."]}
-        raise HTTPError(status, errors=messages)
+        pass
 
 
 parser = FalconParser()

@@ -35,8 +35,7 @@ from webargs.multidictproxy import MultiDictProxy
 
 
 def is_json_request(req) -> bool:
-    content_type = req.content_type
-    return core.is_json(content_type)
+    pass
 
 
 class HTTPUnprocessableEntity(web.HTTPClientError):
@@ -85,39 +84,26 @@ class AIOHTTPParser(core.Parser[web.Request]):
 
     def load_querystring(self, req, schema: Schema) -> MultiDictProxy:
         """Return query params from the request as a MultiDictProxy."""
-        return self._makeproxy(req.query, schema)
+        pass
 
     async def load_form(self, req, schema: Schema) -> MultiDictProxy:
         """Return form values from the request as a MultiDictProxy."""
-        post_data = await req.post()
-        return self._makeproxy(post_data, schema)
+        pass
 
     async def load_json_or_form(self, req, schema: Schema) -> dict | MultiDictProxy:
-        data = await self.load_json(req, schema)
-        if data is not core.missing:
-            return data
-        return await self.load_form(req, schema)
+        pass
 
     async def load_json(self, req, schema: Schema):
         """Return a parsed json payload from the request."""
-        if not (req.body_exists and is_json_request(req)):
-            return core.missing
-        try:
-            return await req.json(loads=json.loads)
-        except json.JSONDecodeError as exc:
-            if exc.doc == "":
-                return core.missing
-            return self._handle_invalid_json_error(exc, req)
-        except UnicodeDecodeError as exc:
-            return self._handle_invalid_json_error(exc, req)
+        pass
 
     def load_headers(self, req, schema: Schema) -> MultiDictProxy:
         """Return headers from the request as a MultiDictProxy."""
-        return self._makeproxy(req.headers, schema)
+        pass
 
     def load_cookies(self, req, schema: Schema) -> MultiDictProxy:
         """Return cookies from the request as a MultiDictProxy."""
-        return self._makeproxy(req.cookies, schema)
+        pass
 
     def load_files(self, req, schema: Schema) -> typing.NoReturn:
         raise NotImplementedError(
@@ -127,7 +113,7 @@ class AIOHTTPParser(core.Parser[web.Request]):
 
     def load_match_info(self, req, schema: Schema) -> typing.Mapping:
         """Load the request's ``match_info``."""
-        return req.match_info
+        pass
 
     def get_request_from_view_args(
         self, view: typing.Callable, args: typing.Iterable, kwargs: typing.Mapping
@@ -159,24 +145,12 @@ class AIOHTTPParser(core.Parser[web.Request]):
         """Handle ValidationErrors and return a JSON response of error messages
         to the client.
         """
-        error_class = exception_map.get(
-            error_status_code or self.DEFAULT_VALIDATION_STATUS
-        )
-        if not error_class:
-            raise LookupError(f"No exception for {error_status_code}")
-        headers = error_headers
-        raise error_class(
-            text=json.dumps(error.messages),
-            headers=headers,
-            content_type="application/json",
-        )
+        pass
 
     def _handle_invalid_json_error(
         self, error: json.JSONDecodeError | UnicodeDecodeError, req, *args, **kwargs
     ) -> typing.NoReturn:
-        error_class = exception_map[400]
-        messages = {"json": ["Invalid JSON body."]}
-        raise error_class(text=json.dumps(messages), content_type="application/json")
+        pass
 
 
 parser = AIOHTTPParser()

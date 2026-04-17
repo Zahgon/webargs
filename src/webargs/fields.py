@@ -47,18 +47,11 @@ class DelimitedFieldMixin:
     def _serialize(self, value, attr, obj, **kwargs):
         # serializing will start with parent-class serialization, so that we correctly
         # output lists of non-primitive types, e.g. DelimitedList(DateTime)
-        return self.delimiter.join(
-            format(each) for each in super()._serialize(value, attr, obj, **kwargs)
-        )
+        pass
 
     def _deserialize(self, value, attr, data, **kwargs):
         # attempting to deserialize from a non-string source is an error
-        if not isinstance(value, (str, bytes)):
-            raise self.make_error("invalid")
-        values = value.split(self.delimiter) if value else []
-        # convert empty strings to the empty value; typically "" and therefore a no-op
-        values = [v or self.empty_value for v in values]
-        return super()._deserialize(values, attr, data, **kwargs)
+        pass
 
 
 class DelimitedList(DelimitedFieldMixin, ma.fields.List):
